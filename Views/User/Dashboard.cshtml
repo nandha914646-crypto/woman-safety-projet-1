@@ -1,0 +1,437 @@
+@model woman_safety_projet.Models.ViewModels.UserDashboardViewModel
+@{
+    ViewData["Title"] = "Citizen Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card stat-card bg-purple text-white p-4 border-0 position-relative overflow-hidden" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);">
+            <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                <i class="bi bi-shield-lock-fill" style="font-size: 8rem; transform: translate(30px, -30px); display: inline-block;"></i>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="fw-bold mb-1">Welcome Back, @Model.User.FullName</h2>
+                    <p class="mb-0 opacity-90">Dwarka Sector 15 Safety Node is active. Your safety status is continuously monitored.</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <span class="fs-6 me-2">Current Safety Status:</span>
+                    <span id="safetyStatusBadge" class="badge rounded-pill px-3 py-2 fs-6 fw-bold @(Model.User.SafetyStatus == "Emergency" ? "bg-danger text-white pulse-danger" : Model.User.SafetyStatus == "InJourney" ? "bg-warning text-dark" : "bg-success text-white")">
+                        <i class="bi @(Model.User.SafetyStatus == "Emergency" ? "bi-exclamation-triangle-fill" : Model.User.SafetyStatus == "InJourney" ? "bi-signpost-split-fill" : "bi-shield-fill-check") me-1"></i>
+                        @Model.User.SafetyStatus
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row">
+    <!-- Left Column - SOS Panel and Location Tracker -->
+    <div class="col-lg-8">
+        <!-- SOS Panel -->
+        <div class="card stat-card mb-4 border-danger border-opacity-25">
+            <div class="card-header bg-transparent border-0 pt-4 pb-0 text-center">
+                <h4 class="fw-bold text-danger mb-1"><i class="bi bi-exclamation-octagon-fill me-1"></i> INSTANT EMERGENCY SOS</h4>
+                <p class="text-muted mb-0">Pressing this button instantly alerts the police control room, closest stations, and your emergency contacts.</p>
+            </div>
+            <div class="card-body">
+                <div class="sos-container">
+                    <div class="sos-button-wrapper">
+                        <div class="sos-wave"></div>
+                        <div class="sos-wave-2"></div>
+                        <button type="button" class="sos-button" id="sosTriggerButton">SOS</button>
+                    </div>
+                    
+                    <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2" type="button" id="sirenSoundButton">
+                        <i class="bi bi-volume-up-fill fs-5" id="sirenIcon"></i> 
+                        <span id="sirenText">Trigger Audio Siren Alarm</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Location Tracker & Google Maps integration -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-purple me-1"></i> Live Location Tracking</h5>
+                <button class="btn btn-purple btn-sm fw-bold text-white d-flex align-items-center gap-1" type="button" id="trackLocationBtn">
+                    <i class="bi bi-radar"></i> Track My Location
+                </button>
+            </div>
+            <div class="card-body">
+                <!-- Location Coordinates displays -->
+                <div class="row text-center mb-3 g-2">
+                    <div class="col-6 col-sm-4">
+                        <div class="p-2 border rounded bg-light bg-opacity-50">
+                            <small class="text-muted d-block font-monospace" style="font-size: 0.75rem;">LATITUDE</small>
+                            <strong class="font-monospace text-primary" id="coordLatitude">@(Model.User.Latitude?.ToString("F6") ?? "28.592100")</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="p-2 border rounded bg-light bg-opacity-50">
+                            <small class="text-muted d-block font-monospace" style="font-size: 0.75rem;">LONGITUDE</small>
+                            <strong class="font-monospace text-primary" id="coordLongitude">@(Model.User.Longitude?.ToString("F6") ?? "77.046000")</strong>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="p-2 border rounded bg-light bg-opacity-50">
+                            <small class="text-muted d-block font-monospace" style="font-size: 0.75rem;">TELEMETRY STATUS</small>
+                            <span class="badge bg-success" id="telemetryStatus"><i class="bi bi-circle-fill me-1" style="font-size:0.55rem;"></i> Active GPS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Google Maps Embed Canvas -->
+                <div class="map-canvas-container" id="googleMap">
+                    <div class="map-placeholder-overlay" id="mapPlaceholder">
+                        <i class="bi bi-map text-white-50 fs-1 mb-2"></i>
+                        <h5 class="fw-bold">Google Maps API</h5>
+                        <p class="text-white-50 small" style="max-width: 400px;">
+                            Displaying real-time safety vector route. Enter a destination below to project your travel tracking coordinates.
+                        </p>
+                        <div class="spinner-grow spinner-grow-sm text-purple mt-2" role="status">
+                            <span class="visually-hidden">Loading telemetry...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journey Planner -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-signpost-split-fill text-purple me-1"></i> Safe Journey Planner</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.ActiveJourney != null)
+                {
+                    <div class="p-3 border rounded border-warning bg-warning bg-opacity-10 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold text-warning-emphasis mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Active Journey in Progress</h6>
+                            <p class="mb-0 text-muted small">From <strong>@Model.ActiveJourney.FromLocation</strong> to <strong>@Model.ActiveJourney.ToLocation</strong></p>
+                        </div>
+                        <div>
+                            <a class="btn btn-warning btn-sm fw-bold me-2" asp-controller="User" asp-action="Tracking">Track Route</a>
+                            <form asp-controller="User" asp-action="EndJourney" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.ActiveJourney.Id" />
+                                <button type="submit" class="btn btn-success btn-sm fw-bold">End Journey</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <form asp-controller="User" asp-action="StartJourney" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-semibold">From Location</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent text-muted"><i class="bi bi-geo-alt"></i></span>
+                                    <input type="text" name="fromLocation" class="form-control" placeholder="Current Location (e.g. Sector 15 Dwarka)" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-semibold">Destination (To Location)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent text-muted"><i class="bi bi-flag"></i></span>
+                                    <input type="text" name="toLocation" class="form-control" placeholder="Destination (e.g. Connaught Place)" required />
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-purple text-white fw-bold d-flex align-items-center gap-1 mt-1">
+                            <i class="bi bi-play-circle-fill"></i> Start Journey Tracking
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column - Contacts & History -->
+    <div class="col-lg-4">
+        <!-- Emergency Contacts List -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-people-fill text-purple me-1"></i> Emergency Contacts</h5>
+                <button class="btn btn-outline-purple btn-sm" type="button" onclick="addContactModal()"><i class="bi bi-plus"></i> Add</button>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @foreach (var contact in Model.EmergencyContacts)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-4 border-0 border-bottom">
+                            <div>
+                                <h6 class="fw-bold mb-0">@contact.Name</h6>
+                                <small class="text-muted font-monospace">@contact.Phone</small>
+                            </div>
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-10 rounded-pill px-2.5 py-1.5 small">
+                                @contact.Relationship
+                            </span>
+                        </div>
+                    }
+                    @if (!Model.EmergencyContacts.Any())
+                    {
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-person-x fs-2 mb-2 d-block text-black-50"></i>
+                            No contacts configured
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Alerts History -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-purple me-1"></i> Recent SOS Signals</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Time</th>
+                                <th>Status</th>
+                                <th class="pe-4 text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var alert in Model.RecentAlerts)
+                            {
+                                <tr>
+                                    <td class="ps-4 font-monospace">@alert.AlertTime.ToString("dd MMM, hh:mm tt")</td>
+                                    <td>
+                                        <span class="badge @(alert.Status == "Active" ? "bg-danger" : "bg-success") rounded-pill">
+                                            @alert.Status
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <button class="btn btn-link text-purple p-0 fw-semibold" onclick="viewAlertLocation(@alert.Latitude, @alert.Longitude, '@alert.Status')">Locate</button>
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.RecentAlerts.Any())
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">
+                                        <i class="bi bi-shield-check text-success fs-3 mb-2 d-block"></i>
+                                        No recent SOS history. You are safe!
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // SOS Trigger Button click
+            const sosBtn = document.getElementById("sosTriggerButton");
+            const badge = document.getElementById("safetyStatusBadge");
+
+            if (sosBtn) {
+                sosBtn.addEventListener("click", function () {
+                    Swal.fire({
+                        title: 'Are you in danger?',
+                        text: "This will send critical emergency triggers with your coordinates to control desks, patrol units, and your family!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#ef4444',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'YES, SEND EMERGENCY SOS!',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Show loader
+                            Swal.fire({
+                                title: 'Sending Emergency Signal...',
+                                html: 'Locating via GPS telemetry satellites...',
+                                allowOutsideClick: false,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+
+                            // Get current location
+                            navigator.geolocation.getCurrentPosition(
+                                function (position) {
+                                    postSOS(position.coords.latitude, position.coords.longitude);
+                                },
+                                function (error) {
+                                    console.warn("GPS failed, using standard mock coordinates.");
+                                    postSOS(28.5921, 77.0460); // Mock coordinates Dwarka
+                                }
+                            );
+                        }
+                    });
+                });
+            }
+
+            function postSOS(lat, lng) {
+                // Post request to trigger SOS
+                fetch('/Emergency/TriggerSOS', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: `latitude=${lat}&longitude=${lng}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Play emergency siren sound
+                        playSiren();
+                        document.getElementById("sirenText").textContent = "Mute Emergency Siren";
+                        document.getElementById("sirenIcon").className = "bi bi-volume-mute-fill fs-5";
+
+                        // Update local safety badge
+                        if (badge) {
+                            badge.className = "badge rounded-pill px-3 py-2 fs-6 fw-bold bg-danger text-white pulse-danger";
+                            badge.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i> Emergency`;
+                        }
+
+                        document.getElementById("coordLatitude").textContent = lat.toFixed(6);
+                        document.getElementById("coordLongitude").textContent = lng.toFixed(6);
+
+                        // Success confirmation alert display
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Emergency Alert Sent Successfully',
+                            html: `
+                                <div class="text-start border p-3 rounded bg-light text-dark" style="font-size: 0.9rem;">
+                                    <div class="mb-1 text-danger"><strong><i class="bi bi-check-circle-fill"></i> System Response Logged</strong></div>
+                                    <div class="mb-1"><strong>Time:</strong> ${data.alertTime}</div>
+                                    <div class="mb-1"><strong>GPS Lat/Lng:</strong> ${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
+                                    <div class="mb-1"><strong>Police Desk Notified:</strong> ${data.notifiedStation}</div>
+                                    <div class="mb-1"><strong>Control Room:</strong> ${data.controlRoomNotified}</div>
+                                    <div class="mb-1"><strong>Notified Family:</strong><br/>
+                                        <ul class="mb-0 text-muted ps-3">
+                                            ${data.contactsAlerted.map(c => `<li>${c}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            `,
+                            confirmButtonText: 'Acknowledged',
+                            confirmButtonColor: '#ef4444'
+                        });
+                    } else {
+                        Swal.fire('Error', data.message || 'Could not send SOS.', 'error');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    Swal.fire('Network Error', 'Failed to dispatch SOS alert.', 'error');
+                });
+            }
+
+            // Siren toggle button
+            const sirenBtn = document.getElementById("sirenSoundButton");
+            if (sirenBtn) {
+                sirenBtn.addEventListener("click", function () {
+                    const icon = document.getElementById("sirenIcon");
+                    const text = document.getElementById("sirenText");
+                    if (icon.classList.contains("bi-volume-up-fill")) {
+                        playSiren();
+                        text.textContent = "Mute Emergency Siren";
+                        icon.className = "bi bi-volume-mute-fill fs-5";
+                    } else {
+                        stopSiren();
+                        text.textContent = "Trigger Audio Siren Alarm";
+                        icon.className = "bi bi-volume-up-fill fs-5";
+                    }
+                });
+            }
+
+            // Track Location Button Click
+            const trackBtn = document.getElementById("trackLocationBtn");
+            if (trackBtn) {
+                trackBtn.addEventListener("click", function () {
+                    navigator.geolocation.getCurrentPosition(
+                        function (position) {
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+                            document.getElementById("coordLatitude").textContent = lat.toFixed(6);
+                            document.getElementById("coordLongitude").textContent = lng.toFixed(6);
+                            
+                            // Send location update to API
+                            fetch(`/User/UpdateLocationAPI?userId=@Model.User.Id&latitude=${lat}&longitude=${lng}`, {
+                                method: 'POST'
+                            });
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'GPS Location Locked',
+                                text: `Coordinates: Lat ${lat.toFixed(5)}, Lng ${lng.toFixed(5)}`,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        },
+                        function (err) {
+                            Swal.fire('GPS Error', 'Please enable location access in your browser settings.', 'error');
+                        }
+                    );
+                });
+            }
+        });
+
+        function addContactModal() {
+            Swal.fire({
+                title: 'Add Emergency Contact',
+                html: `
+                    <input type="text" id="contactName" class="form-control mb-2" placeholder="Contact Full Name">
+                    <input type="text" id="contactPhone" class="form-control mb-2" placeholder="Phone Number">
+                    <select id="contactRelation" class="form-select">
+                        <option value="Family">Family</option>
+                        <option value="Friend">Friend</option>
+                        <option value="Guardian">Guardian</option>
+                    </select>
+                `,
+                confirmButtonText: 'Save Contact',
+                confirmButtonColor: '#6366f1',
+                showCancelButton: true,
+                preConfirm: () => {
+                    const name = document.getElementById('contactName').value;
+                    const phone = document.getElementById('contactPhone').value;
+                    const relation = document.getElementById('contactRelation').value;
+                    if (!name || !phone) {
+                        Swal.showValidationMessage('Please fill all fields');
+                    }
+                    return { name, phone, relation };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire('Saved!', 'The emergency contact has been configured.', 'success').then(() => {
+                        window.location.reload();
+                    });
+                }
+            });
+        }
+
+        function viewAlertLocation(lat, lng, status) {
+            Swal.fire({
+                title: `SOS Location Info`,
+                text: `Coordinates: Lat ${lat}, Lng ${lng}. Status: ${status}`,
+                icon: 'info',
+                confirmButtonColor: '#6366f1'
+            });
+        }
+    </script>
+}

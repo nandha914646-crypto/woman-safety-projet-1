@@ -1,0 +1,388 @@
+/* Modern, Premium Women Safety Analytics Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --font-sans: 'Outfit', sans-serif;
+    
+    /* Light Mode Variables */
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-sidebar: #0f172a;
+    --sidebar-text: #94a3b8;
+    --sidebar-active: #6366f1;
+    --sidebar-active-bg: rgba(99, 102, 241, 0.1);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-light: #94a3b8;
+    --border-color: #e2e8f0;
+    
+    /* Branding Colors */
+    --brand-dark-blue: #0f172a;
+    --brand-purple: #6366f1;
+    --brand-purple-glow: rgba(99, 102, 241, 0.4);
+    --brand-red: #ef4444;
+    --brand-red-glow: rgba(239, 68, 68, 0.4);
+    --brand-success: #10b981;
+}
+
+/* Dark Mode Variables */
+[data-bs-theme="dark"] {
+    --bg-primary: #0b0f19;
+    --bg-secondary: #111827;
+    --bg-card: #1f2937;
+    --bg-sidebar: #0b0f19;
+    --sidebar-text: #9ca3af;
+    --sidebar-active: #818cf8;
+    --sidebar-active-bg: rgba(129, 140, 248, 0.15);
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-light: #6b7280;
+    --border-color: #374151;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Auth Pages Styling (Glassmorphism + Dynamic Background) */
+.auth-page {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 27, 75, 0.85) 100%), url('/images/auth_background.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2rem 1rem;
+}
+
+.auth-page::before {
+    content: "";
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, var(--brand-purple-glow) 0%, rgba(99, 102, 241, 0) 70%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.auth-page::after {
+    content: "";
+    position: absolute;
+    bottom: 10%;
+    right: 10%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0) 70%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.auth-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.25rem;
+    color: #ffffff;
+    z-index: 5;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    width: 100%;
+    max-width: 520px;
+    padding: 2.5rem;
+    transition: transform 0.3s ease;
+}
+
+.auth-card .form-control, .auth-card .form-select {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.auth-card .form-control:focus, .auth-card .form-select:focus {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--brand-purple);
+    box-shadow: 0 0 0 4px var(--brand-purple-glow);
+}
+
+.auth-card .form-select option {
+    background: #0f172a;
+    color: #ffffff;
+}
+
+/* Sidebar & Dashboard Layout */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 260px;
+    background-color: var(--bg-sidebar);
+    color: var(--sidebar-text);
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    border-right: 1px solid var(--border-color);
+}
+
+.sidebar-brand {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sidebar-menu {
+    padding: 1.5rem 1rem;
+    list-style: none;
+    margin: 0;
+}
+
+.sidebar-menu li {
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 1rem;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.sidebar-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.sidebar-link.active {
+    color: #ffffff !important;
+    background-color: var(--sidebar-active-bg);
+    border-left: 4px solid var(--sidebar-active);
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+}
+
+.main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.top-navbar {
+    height: 70px;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.3s ease;
+}
+
+/* Card customizations */
+.stat-card {
+    border-radius: 1rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* Large Pulsing SOS Emergency Button */
+.sos-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+}
+
+.sos-button-wrapper {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin-bottom: 2rem;
+}
+
+.sos-button {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ef4444 0%, #dc2626 100%);
+    color: #ffffff;
+    border: 8px solid rgba(255, 255, 255, 0.2);
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    box-shadow: 0 15px 30px rgba(239, 68, 68, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 10;
+    position: relative;
+    outline: none;
+}
+
+.sos-button:hover {
+    transform: scale(1.03);
+    box-shadow: 0 20px 40px rgba(239, 68, 68, 0.6);
+}
+
+.sos-button:active {
+    transform: scale(0.97);
+}
+
+.sos-wave {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.4);
+    z-index: 1;
+    animation: pulse-wave 2s infinite ease-out;
+}
+
+.sos-wave-2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.2);
+    z-index: 1;
+    animation: pulse-wave 2s infinite ease-out;
+    animation-delay: 0.8s;
+}
+
+@keyframes pulse-wave {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+}
+
+/* Live Map Scaffolding Container */
+.map-canvas-container {
+    height: 480px;
+    width: 100%;
+    background-color: #e5e7eb;
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.map-placeholder-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 27, 75, 0.8) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    text-align: center;
+    padding: 2rem;
+    z-index: 5;
+}
+
+/* Custom Notifications panel */
+.notification-dropdown {
+    width: 320px;
+    max-height: 450px;
+    overflow-y: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.notification-item {
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    transition: background-color 0.2s ease;
+}
+
+.notification-item:hover {
+    background-color: rgba(99, 102, 241, 0.05);
+}
+
+/* Animations */
+.animate-counter {
+    animation: count-up 1.5s ease-out;
+}
+
+@keyframes count-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Styles */
+@media (max-width: 991.98px) {
+    .sidebar {
+        margin-left: -260px;
+        position: fixed;
+        height: 100%;
+    }
+    .sidebar.show {
+        margin-left: 0;
+    }
+    .main-content {
+        width: 100%;
+    }
+}
+
+/* Hotspot Heatmap visualization */
+.hotspot-heatmap {
+    height: 350px;
+    background: radial-gradient(circle at 30% 40%, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0) 30%),
+                radial-gradient(circle at 70% 60%, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0) 35%),
+                radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0) 25%);
+    background-color: var(--bg-secondary);
+    border-radius: 1rem;
+    position: relative;
+    border: 1px solid var(--border-color);
+}

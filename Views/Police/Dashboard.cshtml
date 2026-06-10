@@ -1,0 +1,240 @@
+@model woman_safety_projet.Models.ViewModels.PoliceDashboardViewModel
+@{
+    ViewData["Title"] = "Police Dispatch Control";
+    Layout = "_Layout";
+}
+
+<!-- Top Statistics Section -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card stat-card border-danger bg-danger bg-opacity-10 p-4 d-flex flex-row justify-content-between align-items-center">
+            <div>
+                <h6 class="text-danger fw-bold text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Active Emergency SOS</h6>
+                <h2 class="fw-bold mb-0 text-danger animate-counter" id="activeAlertCountVal">@Model.ActiveAlertsCount</h2>
+            </div>
+            <div class="bg-danger text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                <i class="bi bi-bell-fill fs-3 animate-pulse"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card stat-card border-success bg-success bg-opacity-10 p-4 d-flex flex-row justify-content-between align-items-center">
+            <div>
+                <h6 class="text-success fw-bold text-uppercase mb-1" style="font-size: 0.85rem; letter-spacing: 0.5px;">Resolved Emergency Alerts</h6>
+                <h2 class="fw-bold mb-0 text-success animate-counter" id="resolvedAlertCountVal">@Model.ResolvedAlertsCount</h2>
+            </div>
+            <div class="bg-success text-white rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                <i class="bi bi-shield-fill-check fs-3"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row">
+    <!-- Active Alerts Feed -->
+    <div class="col-lg-6 mb-4">
+        <div class="card stat-card h-100">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Incoming Dispatch SOS Signals</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush" id="policeAlertFeed">
+                    @foreach (var alert in Model.ActiveAlerts)
+                    {
+                        <div class="list-group-item p-4 border-0 border-bottom alert-feed-item bg-danger bg-opacity-5" id="alert-card-@alert.Id">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h5 class="fw-bold mb-1">@alert.FullName</h5>
+                                    <span class="badge bg-danger rounded-pill mb-2">CRITICAL HIGH ALERT</span>
+                                </div>
+                                <span class="badge bg-light text-dark font-monospace small">#@alert.Id</span>
+                            </div>
+                            
+                            <div class="row g-2 mb-3 text-muted small">
+                                <div class="col-sm-6">
+                                    <i class="bi bi-telephone me-1 text-danger"></i> <strong>Phone:</strong> @alert.Phone
+                                </div>
+                                <div class="col-sm-6">
+                                    <i class="bi bi-clock me-1 text-danger"></i> <strong>Triggered:</strong> @alert.AlertTime.ToString("hh:mm tt, dd MMM yyyy")
+                                </div>
+                                <div class="col-sm-12">
+                                    <i class="bi bi-geo-alt me-1 text-danger"></i> <strong>Coordinates:</strong> Lat @alert.Latitude.ToString("F5"), Lng @alert.Longitude.ToString("F5")
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-purple btn-sm fw-bold text-white d-flex align-items-center gap-1" onclick="focusAlertOnMap(@alert.Latitude, @alert.Longitude, '@alert.FullName')">
+                                    <i class="bi bi-geo-fill"></i> Plot Coordinate Pin
+                                </button>
+                                <a href="https://www.google.com/maps/search/?api=1&query=@alert.Latitude,@alert.Longitude" target="_blank" class="btn btn-outline-secondary btn-sm fw-bold d-flex align-items-center gap-1">
+                                    <i class="bi bi-google"></i> Open in Google Maps
+                                </a>
+                                <form asp-controller="Police" asp-action="ResolveAlert" method="post" class="d-inline m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="alertId" value="@alert.Id" />
+                                    <button type="submit" class="btn btn-success btn-sm fw-bold">
+                                        Resolve Alert
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                    @if (!Model.ActiveAlerts.Any())
+                    {
+                        <div class="p-5 text-center text-muted" id="emptyAlertsPlaceholder">
+                            <i class="bi bi-shield-check text-success fs-1 mb-2 d-block"></i>
+                            <h5 class="fw-bold text-success">All Clear</h5>
+                            <p class="mb-0 small">No active emergency signals. Systems monitoring continuously.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dispatch Map Tracker -->
+    <div class="col-lg-6 mb-4">
+        <div class="card stat-card h-100">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-map-fill text-purple me-1"></i> Tactical Alert Coordinates Map</h5>
+            </div>
+            <div class="card-body">
+                <!-- Tactical Map container -->
+                <div class="map-canvas-container" style="height: 480px;">
+                    <div class="map-placeholder-overlay" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(30, 27, 75, 0.95) 100%);">
+                        <div class="w-100 text-center mb-3">
+                            <i class="bi bi-crosshair text-danger fs-1 mb-2 d-block animate-pulse"></i>
+                            <h5 class="fw-bold">Active Tactical Safety Plotter</h5>
+                            <span class="badge bg-purple font-monospace mb-2" id="tacticalMapCoords">28.6139, 77.2090</span>
+                        </div>
+                        
+                        <!-- Map Grid Visualization -->
+                        <div class="w-100 p-3 rounded border border-secondary border-opacity-20 bg-dark bg-opacity-40" style="max-width: 450px;">
+                            <div class="mb-2 text-white-50 small text-center"><i class="bi bi-broadcast"></i> Local Precinct GPS Grid Logs</div>
+                            <div class="list-group list-group-flush bg-transparent" style="max-height: 200px; overflow-y: auto;" id="mapStationPoints">
+                                @foreach (var st in Model.NearStations)
+                                {
+                                    <div class="d-flex justify-content-between align-items-center py-2 px-1 text-white border-bottom border-secondary border-opacity-10 small">
+                                        <span><i class="bi bi-shield-fill text-info me-1"></i> @st.Name</span>
+                                        <span class="font-monospace text-muted">@st.Latitude.ToString("F4"), @st.Longitude.ToString("F4")</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // SignalR dynamic callback triggers
+            window.onSignalRSOSReceived = function (alertId, userName, phone, lat, lng, time) {
+                // Remove empty alerts placeholder
+                const placeholder = document.getElementById("emptyAlertsPlaceholder");
+                if (placeholder) {
+                    placeholder.style.display = "none";
+                }
+
+                // Increment counts
+                const countBadge = document.getElementById("activeAlertCountVal");
+                if (countBadge) {
+                    countBadge.textContent = parseInt(countBadge.textContent) + 1;
+                }
+
+                // Append item to feed
+                const feed = document.getElementById("policeAlertFeed");
+                const item = document.createElement("div");
+                item.className = "list-group-item p-4 border-0 border-bottom alert-feed-item bg-danger bg-opacity-5";
+                item.id = `alert-card-${alertId}`;
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-1">${userName}</h5>
+                            <span class="badge bg-danger rounded-pill mb-2">CRITICAL HIGH ALERT</span>
+                        </div>
+                        <span class="badge bg-light text-dark font-monospace small">#${alertId}</span>
+                    </div>
+                    <div class="row g-2 mb-3 text-muted small">
+                        <div class="col-sm-6">
+                            <i class="bi bi-telephone me-1 text-danger"></i> <strong>Phone:</strong> ${phone}
+                        </div>
+                        <div class="col-sm-6">
+                            <i class="bi bi-clock me-1 text-danger"></i> <strong>Triggered:</strong> ${time}
+                        </div>
+                        <div class="col-sm-12">
+                            <i class="bi bi-geo-alt me-1 text-danger"></i> <strong>Coordinates:</strong> Lat ${lat.toFixed(5)}, Lng ${lng.toFixed(5)}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-purple btn-sm fw-bold text-white d-flex align-items-center gap-1" onclick="focusAlertOnMap(${lat}, ${lng}, '${userName}')">
+                            <i class="bi bi-geo-fill"></i> Plot Coordinate Pin
+                        </button>
+                        <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" class="btn btn-outline-secondary btn-sm fw-bold d-flex align-items-center gap-1">
+                            <i class="bi bi-google"></i> Open in Google Maps
+                        </a>
+                        <form action="/Police/ResolveAlert" method="post" class="d-inline m-0">
+                            <input type="hidden" name="alertId" value="${alertId}">
+                            <input type="hidden" name="__RequestVerificationToken" value="${document.querySelector('input[name="__RequestVerificationToken"]').value}">
+                            <button type="submit" class="btn btn-success btn-sm fw-bold">
+                                Resolve Alert
+                            </button>
+                        </form>
+                    </div>
+                `;
+                
+                feed.insertBefore(item, feed.firstChild);
+            };
+
+            window.onSignalRResolveReceived = function (alertId, resolvedBy) {
+                const item = document.getElementById(`alert-card-${alertId}`);
+                if (item) {
+                    item.remove();
+                }
+
+                // Update count badges
+                const activeCount = document.getElementById("activeAlertCountVal");
+                const resolvedCount = document.getElementById("resolvedAlertCountVal");
+                if (activeCount) {
+                    activeCount.textContent = Math.max(0, parseInt(activeCount.textContent) - 1);
+                }
+                if (resolvedCount) {
+                    resolvedCount.textContent = parseInt(resolvedCount.textContent) + 1;
+                }
+
+                // Check if feed is empty
+                const feed = document.getElementById("policeAlertFeed");
+                if (feed.children.length === 0 || (feed.children.length === 1 && feed.children[0].id === "emptyAlertsPlaceholder")) {
+                    const placeholder = document.getElementById("emptyAlertsPlaceholder");
+                    if (placeholder) {
+                        placeholder.style.display = "block";
+                    }
+                }
+            };
+        });
+
+        function focusAlertOnMap(lat, lng, name) {
+            document.getElementById("tacticalMapCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            
+            Swal.fire({
+                icon: 'info',
+                title: 'Tactical Map Coordinate Lock',
+                text: `Centered coordinates on citizen user: ${name}. Coordinates: Lat ${lat.toFixed(5)}, Lng ${lng.toFixed(5)}`,
+                timer: 2000,
+                showConfirmButton: false
+            });
+        }
+    </script>
+}

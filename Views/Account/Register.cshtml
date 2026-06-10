@@ -1,0 +1,101 @@
+@model woman_safety_projet.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register Citizen ID - Women Safety Analytics";
+    Layout = "_Layout";
+}
+
+<div class="auth-card" style="max-width: 650px;">
+    <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-20 text-danger rounded-circle p-3 mb-3" style="width: 70px; height: 70px;">
+            <i class="bi bi-person-plus-fill fs-1"></i>
+        </div>
+        <h3 class="fw-bold mb-1">Citizen Registration</h3>
+        <p class="text-muted" style="color: rgba(255,255,255,0.7) !important; font-size: 0.9rem;">Register to access live journey planning, GPS tracking, and instant SOS alerts.</p>
+    </div>
+
+    <form asp-controller="Account" asp-action="Register" method="post" autocomplete="off">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="FullName" class="form-label small fw-semibold">Full Name</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted" style="border: 1px solid rgba(255, 255, 255, 0.1);"><i class="bi bi-person"></i></span>
+                    <input asp-for="FullName" class="form-control border-start-0" placeholder="Priya Sharma" />
+                </div>
+                <span asp-validation-for="FullName" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Email" class="form-label small fw-semibold">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted" style="border: 1px solid rgba(255, 255, 255, 0.1);"><i class="bi bi-envelope"></i></span>
+                    <input asp-for="Email" class="form-control border-start-0" placeholder="priya@example.com" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Phone" class="form-label small fw-semibold">Mobile Number</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted" style="border: 1px solid rgba(255, 255, 255, 0.1);"><i class="bi bi-phone"></i></span>
+                    <input asp-for="Phone" class="form-control border-start-0" placeholder="+91 7777777777" />
+                </div>
+                <span asp-validation-for="Phone" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="EmergencyContact" class="form-label small fw-semibold">Emergency Contact Number</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted" style="border: 1px solid rgba(255, 255, 255, 0.1);"><i class="bi bi-telephone-outbound text-danger"></i></span>
+                    <input asp-for="EmergencyContact" class="form-control border-start-0" placeholder="+91 9876543210" />
+                </div>
+                <span asp-validation-for="EmergencyContact" class="text-danger small mt-1 d-block"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Password" class="form-label small fw-semibold">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted" style="border: 1px solid rgba(255, 255, 255, 0.1);"><i class="bi bi-lock"></i></span>
+                    <input asp-for="Password" type="password" class="form-control border-start-0" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="ConfirmPassword" class="form-label small fw-semibold">Confirm Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted" style="border: 1px solid rgba(255, 255, 255, 0.1);"><i class="bi bi-shield-check"></i></span>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control border-start-0" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger small mt-1 d-block"></span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Address" class="form-label small fw-semibold">Residential Address</label>
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0 text-muted" style="border: 1px solid rgba(255, 255, 255, 0.1);"><i class="bi bi-geo"></i></span>
+                <input asp-for="Address" class="form-control border-start-0" placeholder="Sector 15, Dwarka, New Delhi" />
+            </div>
+            <span asp-validation-for="Address" class="text-danger small mt-1 d-block"></span>
+        </div>
+
+        <button type="submit" class="btn btn-purple w-100 py-2.5 fw-bold text-white mb-3 shadow">
+            Create Free Account <i class="bi bi-check2-circle align-middle ms-1"></i>
+        </button>
+
+        <div class="text-center text-light mt-2 small" style="color: rgba(255,255,255,0.7) !important;">
+            Already registered? 
+            <a asp-controller="Account" asp-action="Login" class="text-purple text-decoration-none fw-bold ms-1">Sign In instead</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
